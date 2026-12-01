@@ -1,0 +1,41 @@
+# Job Hunter
+
+Local-first MERN career research and application workspace.
+
+## Included in this foundation
+- Account registration and login (bcrypt password hashing and signed JWTs).
+- Account-scoped candidate profile.
+- Manually sourced job library, duplicate detection and transparent skill overlap.
+- Application tracker with controlled status transitions and history.
+- Optional local Ollama email draft generation using profile facts.
+- Dashboard metrics backed by the user's own MongoDB records.
+
+## Safety
+No job vacancies are seeded or represented as real research. Jobs default to unverified and are manually entered with source URLs. Recruiter contacts are not guessed. AI output is an editable draft only. Gmail OAuth and sending are not implemented, so this application cannot send mail automatically or otherwise.
+
+## Requirements
+Node.js 20+, npm, MongoDB Community Server (or a MongoDB URI). Ollama with `llama3.2:1b` is optional.
+
+## Quick start (PowerShell)
+```powershell
+Copy-Item server/.env.example server/.env
+notepad server/.env
+npm install
+npm --prefix server install
+npm --prefix client install
+npm run dev
+```
+Set a strong private JWT_SECRET and confirm MONGODB_URI in server/.env. Open http://localhost:5173. Do not commit real environment files.
+
+## Optional local AI
+```powershell
+ollama pull llama3.2:1b
+ollama serve
+```
+
+## Scripts
+- `npm run dev` frontend + backend
+- `npm run build` frontend production build
+- `npm --prefix server test` backend tests
+
+See docs/ for architecture, API and security details. Gmail, resume upload/parsing, external job-search providers and scheduled research are not implemented yet.
