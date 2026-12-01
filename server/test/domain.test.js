@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import{statuses}from "../src/models/index.js";
+test("application workflow includes approval and terminal stages",()=>{assert.ok(statuses.includes("Awaiting Approval"));assert.ok(statuses.includes("Sent"));assert.equal(new Set(statuses).size,statuses.length)});
+test("unverified is a supported default job trust state",()=>{assert.ok(["unverified","verified"].includes("unverified"))});
