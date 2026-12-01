@@ -7,3 +7,7 @@ All personal records are scoped to the authenticated account. A job is unverifie
 Ollama is called on localhost. AI output is untrusted and requires human review. No mail-sending endpoint exists.
 
 Deferred: Gmail OAuth, verified public company/contact research, resume upload/parsing, job-search provider adapters, scheduler and reply processing.
+
+## Resume storage and extraction
+
+Authenticated PDF uploads are accepted in memory with a 5 MB limit, checked for PDF signature, parsed with the lightweight `pdf-parse` library (up to 50 pages), then written to a non-public `server/uploads/resumes` directory under a random UUID filename. MongoDB stores owner-scoped metadata and extracted text. Files are not served through Express static routes. The API returns only user-owned records and never returns the storage filename. Extraction detects a limited set of common skills, one email and one phone candidate; these are suggestions, not verified facts. Profile changes require an explicit per-field approval request. Scanned/image-only PDFs are unsupported because OCR would add significant dependencies and resource cost.

@@ -39,3 +39,7 @@ ollama serve
 - `npm --prefix server test` backend tests
 
 See docs/ for architecture, API and security details. Gmail, resume upload/parsing, external job-search providers and scheduled research are not implemented yet.
+
+### Resume manager
+
+The authenticated Resume Manager accepts selectable-text PDF files up to 5 MB. Files remain private in `server/uploads/resumes` (ignored by Git); extracted email, phone and supported skills are shown for review. Profile fields are changed only after the user explicitly selects and approves them. Scanned/image-only PDFs are not currently supported. See [API documentation](docs/API.md).

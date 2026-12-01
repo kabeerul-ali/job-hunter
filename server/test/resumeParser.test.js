@@ -1,0 +1,3 @@
+import test from"node:test";import assert from"node:assert/strict";import{extractResumeFields}from"../src/services/resumeParser.js";
+test("extracts contact details and supported technical skills",()=>{const result=extractResumeFields("Kabeer Ali\nEmail: kabeer@example.com\nPhone: +91 98765 43210\nReact, Node.js, MongoDB and JavaScript");assert.equal(result.email,"kabeer@example.com");assert.match(result.phone,/\+91/);assert.deepEqual(result.skills,["JavaScript","React","Node.js","MongoDB"])});
+test("does not infer skills from partial word matches",()=>{const result=extractResumeFields("reactive CSS styling");assert.deepEqual(result.skills,[])});
