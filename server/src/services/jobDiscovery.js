@@ -184,3 +184,13 @@ export async function discoverAtsJobs({ greenhouse = [], lever = [], query = "",
   const errors = settled.filter((entry) => entry.status === "rejected").map((entry) => entry.reason?.message || "ATS provider unavailable");
   return { jobs: filterDiscoveryJobs(jobs, { query, location }), errors, providers: [...new Set(requests.map(([provider]) => provider))] };
 }
+
+export function getCachedAtsJob(provider, externalId) {
+  const prefix = `${provider}:`;
+  for (const [key, entry] of atsCache.entries()) {
+    if (!key.startsWith(prefix) || Date.now() - entry.fetchedAt >= ATS_CACHE_TTL) continue;
+    const job = entry.jobs.find((item) => item.externalId === String(externalId));
+    if (job) return job;
+  }
+  return null;
+}
