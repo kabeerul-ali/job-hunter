@@ -21,3 +21,8 @@ The Company model stores user-entered company facts with source URLs and timesta
 ## Master branch workspace
 
 The `/master` page presents the feature delivery register and intentionally distinguishes shipped, basic and pending modules. `.example.env` files contain current runtime settings and clearly reserved variables for future integrations; reserved values are not consumed until those modules are implemented. See `docs/GUIDE.md` for credential acquisition and safe local setup.
+
+
+## Explainable job matching
+
+`GET /api/jobs/matches` calculates a per-user ranking over saved opportunities using the candidate's configured profile. It compares exact normalized required skills (60% weight), preferred role/title overlap (20%) and preferred location overlap (15%). Weights are normalized over only the dimensions the candidate has configured, and the response includes matched/missing skills plus factor-level evidence. This is a transparent heuristic, not an AI or hiring prediction. The calculation is performed on demand and does not overwrite job records.
