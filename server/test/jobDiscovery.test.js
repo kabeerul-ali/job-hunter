@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filterDiscoveryJobs, mapRemotiveJob, mapArbeitnowJob } from "../src/services/jobDiscovery.js";
+import { filterDiscoveryJobs, mapRemotiveJob, mapArbeitnowJob, mapGreenhouseJob, mapLeverJob } from "../src/services/jobDiscovery.js";
 import { isValidExternalId, resolveExternalId } from "../src/routes/discovery.js";
 
 const source = { id: 42, title: "React Developer", company_name: "Example Co", url: "https://remotive.com/remote-jobs/software-dev/react-developer-42", candidate_required_location: "Worldwide", tags: ["React", "JavaScript"], description: "<p>Build React apps</p>", job_type: "full_time" };
@@ -45,4 +45,22 @@ test("maps Arbeitnow slug IDs, source links, tags and timestamps", () => {
   assert.equal(job.sourceUrl, "https://www.arbeitnow.com/view/frontend-engineer-example-123");
   assert.deepEqual(job.requiredSkills, ["React"]);
   assert.equal(mapArbeitnowJob({ slug: "bad", title: "Bad", company_name: "X", url: "https://example.com/job" }), null);
+});
+
+test("maps official Greenhouse board listings with board-scoped IDs", () => {
+  const job = mapGreenhouseJob({ id: 123, title: "Software Engineer", company_name: "Example Inc", absolute_url: "https://boards.greenhouse.io/example/jobs/123", location: { name: "New York" }, content: "<p>Build software</p>", updated_at: "2026-11-20T12:00:00Z" }, "example");
+  assert.equal(job.provider, "greenhouse");
+  assert.equal(job.externalId, "example--123");
+  assert.equal(job.sourceName, "Greenhouse");
+  assert.equal(job.applicationUrl, "https://boards.greenhouse.io/example/jobs/123");
+  assert.equal(mapGreenhouseJob({ id: 2, title: "Bad", absolute_url: "javascript:alert(1)" }, "example"), null);
+});
+
+test("maps official Lever postings with board-scoped IDs and application links", () => {
+  const job = mapLeverJob({ id: "abc-123", text: "Frontend Engineer", hostedUrl: "https://jobs.lever.co/example/abc-123", applyUrl: "https://jobs.lever.co/example/abc-123/apply", categories: { location: "Remote" }, descriptionPlain: "Build interfaces", createdAt: 1790000000000 }, "example");
+  assert.equal(job.provider, "lever");
+  assert.equal(job.externalId, "example--abc-123");
+  assert.equal(job.sourceName, "Lever");
+  assert.equal(job.applicationUrl, "https://jobs.lever.co/example/abc-123/apply");
+  assert.equal(mapLeverJob({ id: "bad", text: "Bad", hostedUrl: "javascript:alert(1)" }, "example"), null);
 });
