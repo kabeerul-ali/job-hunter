@@ -6,7 +6,7 @@ All personal records are scoped to the authenticated account. A job is unverifie
 
 Ollama is called on localhost. AI output is untrusted and requires human review. No mail-sending endpoint exists.
 
-Deferred: Gmail OAuth, verified public company/contact research, resume upload/parsing, job-search provider adapters, scheduler and reply processing.
+Deferred: automated external company research/search providers, recruiter contact discovery, Gmail OAuth and sending, job-search provider adapters, scheduler and reply processing.
 
 ## Resume storage and extraction
 
