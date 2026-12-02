@@ -33,8 +33,8 @@ router.get("/", async (req, res, next) => {
       providers: [...results.map((entry) => entry === remotive.value ? "Remotive" : "Arbeitnow"), ...(ats.status === "fulfilled" ? ats.value.providers.map((p) => p === "greenhouse" ? "Greenhouse" : "Lever") : [])],
       jobs,
       count: jobs.length,
-      fetchedAt: new Date(Math.max(...results.map((entry) => new Date(entry.fetchedAt).getTime()))).toISOString(),
-      cacheHit: results.every((entry) => entry.cacheHit),
+      fetchedAt: new Date(Math.max(Date.now(), ...results.map((entry) => new Date(entry.fetchedAt).getTime()))).toISOString(),
+      cacheHit: results.length > 0 && results.every((entry) => entry.cacheHit),
       notice: "Sources: Remotive, Arbeitnow and any configured Greenhouse/Lever boards. ATS listings come from the public company board IDs you supplied. Open the official listing to confirm it is still accepting applications."
     });
   } catch (error) { next(error); }
