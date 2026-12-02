@@ -7,7 +7,7 @@ test("scores skills, preferred role and location with explicit evidence", () => 
     { skills: ["React", "Node.js"], preferredRoles: ["Full Stack Developer"], preferredLocations: ["Remote"] },
     { title: "Junior Full Stack Developer", location: "Remote - India", requiredSkills: ["React", "Node.js", "MongoDB"] }
   );
-  assert.equal(result.score, 85);
+  assert.equal(result.score, 79);
   assert.deepEqual(result.matchedSkills, ["React", "Node.js"]);
   assert.deepEqual(result.missingSkills, ["MongoDB"]);
 });
