@@ -6,7 +6,7 @@ import { discoverRemotiveJobs, getCachedRemotiveJob } from "../services/jobDisco
 
 const router = Router();
 router.use(auth);
-export const isValidExternalId = (value) => /^\\d{1,20}$/.test(String(value || "").trim());
+export const isValidExternalId = (value) => /^\d{1,20}$/.test(String(value || "").trim());
 const duplicateKey = (job) => [job.company, job.title, job.applicationUrl || job.sourceUrl].map((value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ")).join("|");
 
 router.get("/", async (req, res, next) => {
@@ -33,7 +33,7 @@ router.get("/", async (req, res, next) => {
 router.post("/import", async (req, res, next) => {
   try {
     const externalId = String(req.body.externalId || "").trim();
-    if (!/^\\d{1,20}$/.test(externalId)) return res.status(400).json({ message: "A valid discovery listing ID is required" });
+    if (!isValidExternalId(externalId)) return res.status(400).json({ message: "A valid discovery listing ID is required" });
     const listing = getCachedRemotiveJob(externalId);
     if (!listing) return res.status(404).json({ message: "This listing is no longer in the current discovery results. Search again and retry." });
     const data = { ...listing, owner: req.userId, verificationStatus: "unverified", duplicateKey: duplicateKey(listing), discoveredAt: new Date() };
