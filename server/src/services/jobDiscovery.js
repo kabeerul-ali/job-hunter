@@ -3,7 +3,7 @@ const CACHE_TTL = 6 * 60 * 60 * 1000;
 let cache = { fetchedAt: 0, jobs: [] };
 let pending;
 
-const cleanText = (value = "") => String(value).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\\s+/g, " ").trim();
+const cleanText = (value = "") => String(value).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 const normalize = (value = "") => cleanText(value).toLowerCase().replace(/[^a-z0-9+#.]+/g, " ").trim();
 
 export function mapRemotiveJob(item) {
