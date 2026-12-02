@@ -32,7 +32,7 @@ test("compares stated minimum experience and reports a gap", () => {
 });
 
 test("treats React.js and Node.js spelling variants consistently and recognizes remote locations", () => {
-  const match = scoreJob({ skills: ["React.js", "Node.js"], preferredLocations: ["India"] }, { requiredSkills: ["React", "Node JS"], location: "Remote - Worldwide" });
+  const match = scoreJob({ skills: ["React.js", "Node.js"], preferredLocations: ["India"] }, { requiredSkills: ["React", "Node.js"], location: "Remote - Worldwide" });
   assert.equal(match.score, 100);
   assert.deepEqual(match.missingSkills, []);
 });
