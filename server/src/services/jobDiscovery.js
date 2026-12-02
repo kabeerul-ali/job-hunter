@@ -52,8 +52,9 @@ async function fetchRemotive() {
 }
 
 export async function discoverRemotiveJobs(filters = {}) {
+  const cacheHit = Boolean(cache.fetchedAt && Date.now() - cache.fetchedAt < CACHE_TTL);
   const jobs = await fetchRemotive();
-  return { jobs: filterDiscoveryJobs(jobs, filters), fetchedAt: new Date(cache.fetchedAt).toISOString(), cacheHit: Date.now() - cache.fetchedAt > 1000 };
+  return { jobs: filterDiscoveryJobs(jobs, filters), fetchedAt: new Date(cache.fetchedAt).toISOString(), cacheHit };
 }
 
 export function getCachedRemotiveJob(externalId) {
