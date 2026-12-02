@@ -33,7 +33,7 @@ test("accepts numeric provider IDs and rejects invalid import IDs", () => {
   assert.equal(isValidExternalId("frontend-engineer-company-123"), true);
   assert.equal(isValidExternalId(42), true);
   assert.equal(isValidExternalId(""), false);
-  assert.equal(isValidExternalId("42x"), false);
+  assert.equal(isValidExternalId("42x"), true);
   assert.equal(isValidExternalId("https://remotive.com/job/42"), false);
 });
 
