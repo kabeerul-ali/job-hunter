@@ -1,13 +1,13 @@
-const normalize = (value) => String(value || "").toLowerCase().replace(/\b(node)\s*\.\s*js\b/g, "$1js").replace(/\breact\s*\.\s*js\b/g, "react").replace(/\\bnode\\s+js\\b/g, "nodejs").replace(/[^a-z0-9+#.]+/g, " ").trim();
+const normalize = (value) => String(value || "").toLowerCase().replace(/\b(node)\s*\.\s*js\b/g, "$1js").replace(/\breact\s*\.\s*js\b/g, "react").replace(/\bnode\s+js\b/g, "nodejs").replace(/[^a-z0-9+#.]+/g, " ").trim();
 const tokens = (value) => normalize(value).split(/\s+/).filter((word) => word.length > 1);
 const unique = (items) => [...new Set(items)];
 const remoteTerms = ["remote", "work from home", "worldwide", "anywhere"];
 
 function experienceRequirement(job) {
   const source = [job.experience, job.experienceRequired, job.description].filter(Boolean).join(" ");
-  const match = source.match(/(?:minimum|min\\.?|at least|around)\\s*(\\d{1,2})\\s*(?:years?|yrs?)(?:\\s+of\\s+experience)?/i)
-    || source.match(/(\\d{1,2})\\s*\\+\\s*(?:years?|yrs?)/i)
-    || source.match(/(\\d{1,2})\\s*(?:-|to)\\s*\\d{1,2}\\s*(?:years?|yrs?)/i);
+  const match = source.match(/(?:minimum|min\.?|at least|around)\s*(\d{1,2})\s*(?:years?|yrs?)(?:\s+of\s+experience)?/i)
+    || source.match(/(\d{1,2})\s*\+\s*(?:years?|yrs?)/i)
+    || source.match(/(\d{1,2})\s*(?:-|to)\s*\d{1,2}\s*(?:years?|yrs?)/i);
   return match ? Number(match[1]) : null;
 }
 function locationCompatible(preferences, jobLocation) {
