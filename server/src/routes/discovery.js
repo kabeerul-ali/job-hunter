@@ -2,7 +2,7 @@ import { Router } from "express";
 import auth from "../middleware/auth.js";
 import { Job, Profile } from "../models/index.js";
 import { scoreJob } from "../services/jobMatching.js";
-import { discoverRemotiveJobs, getCachedRemotiveJob } from "../services/jobDiscovery.js";
+import { discoverRemotiveJobs, discoverArbeitnowJobs, getCachedDiscoveryJob } from "../services/jobDiscovery.js";
 
 const router = Router();
 router.use(auth);
@@ -15,18 +15,21 @@ router.get("/", async (req, res, next) => {
     const profile = await Profile.findOne({ user: req.userId }).lean();
     const query = String(req.query.q || (profile?.preferredRoles || []).slice(0, 2).join(" ")).slice(0, 100);
     const location = String(req.query.location || "").slice(0, 80);
-    const result = await discoverRemotiveJobs({ query, location });
-    const jobs = result.jobs.slice(0, 60).map((job) => ({
+    const [remotive, arbeitnow] = await Promise.allSettled([discoverRemotiveJobs({ query, location }), discoverArbeitnowJobs({ query, location })]);
+    const results = [remotive, arbeitnow].filter((entry) => entry.status === "fulfilled").map((entry) => entry.value);
+    if (!results.length) throw remotive.reason || arbeitnow.reason;
+    const allJobs = results.flatMap((entry) => entry.jobs);
+    const jobs = allJobs.slice(0, 100).map((job) => ({
       ...job,
       match: profile ? scoreJob(profile, { ...job, requiredSkills: job.requiredSkills }) : null
     })).sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1));
     res.json({
-      provider: "Remotive",
+      providers: results.map((entry) => entry === remotive.value ? "Remotive" : "Arbeitnow"),
       jobs,
       count: jobs.length,
-      fetchedAt: result.fetchedAt,
-      cacheHit: result.cacheHit,
-      notice: "Remote software roles only. Remotive listings may be delayed by 24 hours. Keep the Remotive source credit and open each original listing to confirm it is still accepting applications."
+      fetchedAt: new Date(Math.max(...results.map((entry) => new Date(entry.fetchedAt).getTime()))).toISOString(),
+      cacheHit: results.every((entry) => entry.cacheHit),
+      notice: "Sources: Remotive and Arbeitnow. Remotive listings may be delayed by 24 hours; Arbeitnow focuses mainly on Europe and remote roles. Keep source attribution and open the original listing to confirm availability."
     });
   } catch (error) { next(error); }
 });
@@ -35,8 +38,9 @@ router.post("/import", async (req, res, next) => {
   try {
     const externalId = resolveExternalId(req.body);
     if (!isValidExternalId(externalId)) return res.status(400).json({ message: "The selected listing has no valid provider ID. Refresh Job Discovery and try Save job again." });
-    const listing = getCachedRemotiveJob(externalId);
-    if (!listing) return res.status(404).json({ message: "This listing is no longer in the current discovery results. Search again and retry." });
+    const provider = req.body.provider === "arbeitnow" ? "arbeitnow" : "remotive";
+    const listing = getCachedDiscoveryJob(provider, externalId);
+    if (!listing) return res.status(404).json({ message: "This listing is no longer in the current provider cache. Search again and retry." });
     const data = { ...listing, owner: req.userId, verificationStatus: "unverified", duplicateKey: duplicateKey(listing), discoveredAt: new Date() };
     const existing = await Job.findOne({ owner: req.userId, duplicateKey: data.duplicateKey });
     if (existing) return res.status(200).json({ job: existing, alreadySaved: true });
