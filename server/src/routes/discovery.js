@@ -32,7 +32,7 @@ router.get("/", async (req, res, next) => {
 
 router.post("/import", async (req, res, next) => {
   try {
-    const externalId = String(req.body.externalId ?? req.body.id ?? req.body.job?.externalId ?? "").trim();
+    const externalId = resolveExternalId(req.body);
     if (!isValidExternalId(externalId)) return res.status(400).json({ message: "The selected listing has no valid provider ID. Refresh Job Discovery and try Save job again." });
     const listing = getCachedRemotiveJob(externalId);
     if (!listing) return res.status(404).json({ message: "This listing is no longer in the current discovery results. Search again and retry." });
