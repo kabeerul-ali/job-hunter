@@ -6,7 +6,7 @@ All personal records are scoped to the authenticated account. A job is unverifie
 
 Ollama is called on localhost. AI output is untrusted and requires human review. No mail-sending endpoint exists.
 
-Deferred: automated company research, recruiter contact discovery, Gmail OAuth and sending, scheduler and reply processing. Job discovery currently uses one public Remotive adapter for remote software listings.
+Deferred: automated company research, recruiter contact discovery, Gmail OAuth and sending, scheduler and reply processing. Job discovery uses Remotive and Arbeitnow public feed adapters.
 
 ## Resume storage and extraction
 
