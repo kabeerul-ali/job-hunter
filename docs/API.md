@@ -54,8 +54,8 @@ The authenticated workspace exposes a client-side feature register at `/master`.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /discovery?q=&location= | Search cached public listings from Remotive and Arbeitnow; query defaults to the first two preferred roles on the profile |
+| GET | /discovery?q=&location=&greenhouse=&lever= | Search Remotive/Arbeitnow plus optional Greenhouse and Lever public board IDs (up to 5 each) |
 | POST | /discovery/import | Save one result from the current provider cache using { externalId, provider }; duplicate-safe and account-scoped |
 
-Both provider feeds are cached in backend memory for six hours. Remotive listings may be delayed by 24 hours and its API guidance recommends no more than four fetches daily. Arbeitnow focuses mainly on Europe and remote roles and requires a link back to Arbeitnow.com. Every result retains its original source link and remains unverified until the user checks the listing. Coverage is not comprehensive and is not guaranteed to include India-based roles.
+Remotive and Arbeitnow feeds are cached in backend memory for six hours. Optional Greenhouse and Lever board feeds are also cached per board for six hours. Supply comma-separated public board identifiers in the search fields; up to five per provider are accepted. These are official public ATS endpoints, not general web searches: a company must publish jobs on that ATS and the correct board/site identifier must be known. Greenhouse uses boards-api.greenhouse.io; Lever uses api.lever.co. Every result retains its original listing URL and remains unverified until the user checks it. Remotive listings may be delayed by 24 hours; Arbeitnow focuses mainly on Europe and remote roles. Coverage is not comprehensive or guaranteed for India. Invalid/nonexistent board IDs may return no results.
 
