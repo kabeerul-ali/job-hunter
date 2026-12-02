@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { filterDiscoveryJobs, mapRemotiveJob } from "../src/services/jobDiscovery.js";
-import { isValidExternalId } from "../src/routes/discovery.js";
+import { isValidExternalId, resolveExternalId } from "../src/routes/discovery.js";
 
 const source = { id: 42, title: "React Developer", company_name: "Example Co", url: "https://remotive.com/remote-jobs/software-dev/react-developer-42", candidate_required_location: "Worldwide", tags: ["React", "JavaScript"], description: "<p>Build React apps</p>", job_type: "full_time" };
 
@@ -26,6 +26,9 @@ test("filters by query and respects worldwide location listings", () => {
 });
 
 test("accepts numeric provider IDs and rejects invalid import IDs", () => {
+  assert.equal(resolveExternalId({ externalId: "42" }), "42");
+  assert.equal(resolveExternalId({ id: 42 }), "42");
+  assert.equal(resolveExternalId({ job: { externalId: 42 } }), "42");
   assert.equal(isValidExternalId("42"), true);
   assert.equal(isValidExternalId(42), true);
   assert.equal(isValidExternalId(""), false);
