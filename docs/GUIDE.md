@@ -54,10 +54,13 @@ When the Gmail module is delivered:
 7. Never add the client secret to a VITE_ variable. Use least-privilege scopes; Gmail sending and reply-reading need different permissions and may require Google verification/testing configuration.
 Official docs: https://developers.google.com/workspace/gmail/api/quickstart/nodejs
 
-## 6. Search provider (future module — not active yet)
+## 6. Automated job discovery (active)
 
-Automated search adapters are not connected yet. Company notebook and job library are currently manual-first. No search key is required today.
-When a provider adapter is implemented, check its current price, quota and terms, then set `SEARCH_PROVIDER`, `SEARCH_API_KEY` and (only if required) `SEARCH_ENGINE_ID` in server/.env. Never put API keys in client/.env.
+Job Discovery currently uses Remotive's public remote-jobs API; no API key or paid service is required. Open Job discovery in the app, search by role/skill and optional location, review each original Remotive listing, then choose Save job to import it into Opportunities. Imported listings are marked unverified until you confirm the original page is still accepting applications.
+
+Remotive says listings may be delayed by 24 hours, requires source attribution and a link to the original listing, and advises fetching no more than four times daily. Job Hunter caches the feed in backend memory for six hours. The provider currently covers remote software roles, not all India-based/on-site vacancies. The first search after backend restart needs internet access.
+
+No search API key is required for this provider. Other search integrations remain future optional work; check each provider's current price, quota and terms before enabling one. Never put API keys in client/.env.
 
 ## 7. Token encryption key (future module — not active yet)
 
