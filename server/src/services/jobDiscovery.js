@@ -108,3 +108,79 @@ export function getCachedDiscoveryJob(provider, externalId) {
   if (!store.fetchedAt || Date.now() - store.fetchedAt >= CACHE_TTL) return null;
   return store.jobs.find((job) => job.externalId === String(externalId)) || null;
 }
+
+
+// Official public ATS board APIs. Board identifiers are supplied by the user;
+// no company-site crawling or guessing is performed.
+const ATS_CACHE_TTL = 6 * 60 * 60 * 1000;
+const atsCache = new Map();
+const atsPending = new Map();
+const validBoard = (value) => /^[a-zA-Z0-9_-]{1,80}$/.test(String(value || ""));
+const safeDate = (value) => { const d = value ? new Date(value) : null; return d && Number.isFinite(d.getTime()) ? d.toISOString() : null; };
+
+export function mapGreenhouseJob(item, board) {
+  if (!item || !Number.isFinite(Number(item.id)) || !item.title || !item.absolute_url || !/^https:\/\//i.test(item.absolute_url)) return null;
+  const content = item.content || "";
+  return {
+    provider: "greenhouse", id: String(item.id), externalId: `${board}--${item.id}`, boardSlug: board,
+    title: cleanText(item.title).slice(0, 180), company: cleanText(item.company_name || board).slice(0, 160),
+    location: cleanText(item.location?.name || "Not specified").slice(0, 180),
+    employmentType: Array.isArray(item.metadata) ? item.metadata.map((x) => cleanText(x.value)).filter(Boolean).join(", ").slice(0, 80) : "",
+    salary: "", requiredSkills: [], description: cleanText(content).slice(0, 1200),
+    applicationUrl: item.absolute_url, sourceUrl: item.absolute_url, sourceName: "Greenhouse",
+    publishedAt: safeDate(item.updated_at || item.created_at)
+  };
+}
+
+export function mapLeverJob(item, board) {
+  if (!item || !item.id || !item.text || !item.hostedUrl || !/^https:\/\//i.test(item.hostedUrl)) return null;
+  const categories = item.categories || {};
+  const description = [item.descriptionPlain, item.additionalPlain].filter(Boolean).join(" ");
+  const lists = [item.lists].flat().filter(Boolean).map((x) => x.text || "").join(" ");
+  return {
+    provider: "lever", id: String(item.id), externalId: `${board}--${item.id}`, boardSlug: board,
+    title: cleanText(item.text).slice(0, 180), company: cleanText(item.company || board).slice(0, 160),
+    location: cleanText(categories.location || (categories.allLocations ? "Multiple locations" : "Not specified")).slice(0, 180),
+    employmentType: cleanText(categories.commitment || "").slice(0, 80),
+    salary: "", requiredSkills: [], description: cleanText([description, lists].join(" ")).slice(0, 1200),
+    applicationUrl: item.applyUrl || item.hostedUrl, sourceUrl: item.hostedUrl, sourceName: "Lever",
+    publishedAt: safeDate(item.createdAt)
+  };
+}
+
+async function fetchAtsBoard(provider, board) {
+  if (!validBoard(board)) return [];
+  const key = `${provider}:${board}`;
+  const cached = atsCache.get(key);
+  if (cached && Date.now() - cached.fetchedAt < ATS_CACHE_TTL) return cached.jobs;
+  if (atsPending.has(key)) return atsPending.get(key);
+  const task = (async () => {
+    const url = provider === "greenhouse"
+      ? `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board)}/jobs?content=true`
+      : `https://api.lever.co/v0/postings/${encodeURIComponent(board)}?mode=json`;
+    const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "JobHunterPersonalResearch/1.0" }, signal: AbortSignal.timeout(12000) });
+    if (!response.ok) {
+      if (response.status === 404) return [];
+      throw Object.assign(new Error(`${provider === "greenhouse" ? "Greenhouse" : "Lever"} board "${board}" is unavailable (${response.status})`), { status: 502 });
+    }
+    const payload = await response.json();
+    const raw = provider === "greenhouse" ? payload.jobs : payload;
+    if (!Array.isArray(raw)) throw Object.assign(new Error(`Unexpected response from ${provider} board "${board}"`), { status: 502 });
+    const jobs = raw.map((item) => provider === "greenhouse" ? mapGreenhouseJob(item, board) : mapLeverJob(item, board)).filter(Boolean);
+    atsCache.set(key, { fetchedAt: Date.now(), jobs });
+    return jobs;
+  })();
+  atsPending.set(key, task);
+  try { return await task; } finally { atsPending.delete(key); }
+}
+
+export async function discoverAtsJobs({ greenhouse = [], lever = [], query = "", location = "" } = {}) {
+  const requests = [
+    ...greenhouse.filter(validBoard).slice(0, 5).map((board) => ["greenhouse", board]),
+    ...lever.filter(validBoard).slice(0, 5).map((board) => ["lever", board])
+  ];
+  const settled = await Promise.allSettled(requests.map(([provider, board]) => fetchAtsBoard(provider, board)));
+  const jobs = settled.flatMap((entry) => entry.status === "fulfilled" ? entry.value : []);
+  const errors = settled.filter((entry) => entry.status === "rejected").map((entry) => entry.reason?.message || "ATS provider unavailable");
+  return { jobs: filterDiscoveryJobs(jobs, { query, location }), errors, providers: [...new Set(requests.map(([provider]) => provider))] };
+}
