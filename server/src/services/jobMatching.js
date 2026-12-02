@@ -5,11 +5,11 @@ const remoteTerms = ["remote", "work from home", "worldwide", "anywhere"];
 
 function experienceRequirement(job) {
   const source = [job.experience, job.experienceRequired, job.description].filter(Boolean).join(" ");
-  const match = source.match(/(?:minimum|min\.?|at least|around|\+)\s*(\d{1,2})\s*(?:\+\s*)?(?:years?|yrs?)(?:\s+of\s+experience)?/i)
-    || source.match(/(\d{1,2})\s*(?:-|to)\s*\d{1,2}\s*(?:years?|yrs?)/i);
+  const match = source.match(/(?:minimum|min\\.?|at least|around)\\s*(\\d{1,2})\\s*(?:years?|yrs?)(?:\\s+of\\s+experience)?/i)
+    || source.match(/(\\d{1,2})\\s*\\+\\s*(?:years?|yrs?)/i)
+    || source.match(/(\\d{1,2})\\s*(?:-|to)\\s*\\d{1,2}\\s*(?:years?|yrs?)/i);
   return match ? Number(match[1]) : null;
 }
-
 function locationCompatible(preferences, jobLocation) {
   const job = normalize(jobLocation);
   if (!job) return false;
