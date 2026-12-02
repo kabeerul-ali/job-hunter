@@ -19,7 +19,7 @@ test("rejects malformed or non-Remotive listing URLs", () => {
 });
 
 test("filters by query and respects worldwide location listings", () => {
-  const jobs = [mapRemotiveJob(source), mapRemotiveJob({ ...source, id: 43, title: "Python Engineer", tags: ["Python"] })];
+  const jobs = [mapRemotiveJob(source), mapRemotiveJob({ ...source, id: 43, title: "Python Engineer", tags: ["Python"], description: "<p>Build backend services</p>" })];
   assert.equal(filterDiscoveryJobs(jobs, { query: "react" }).length, 1);
   assert.equal(filterDiscoveryJobs(jobs, { location: "India" }).length, 2);
 });
