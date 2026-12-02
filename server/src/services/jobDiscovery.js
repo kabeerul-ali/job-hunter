@@ -58,5 +58,6 @@ export async function discoverRemotiveJobs(filters = {}) {
 }
 
 export function getCachedRemotiveJob(externalId) {
+  if (!cache.fetchedAt || Date.now() - cache.fetchedAt >= CACHE_TTL) return null;
   return cache.jobs.find((job) => job.externalId === String(externalId)) || null;
 }
