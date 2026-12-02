@@ -21,7 +21,7 @@ export function scoreJob(profile = {}, job = {}) {
   if (roles.length) {
     possible += weights.role;
     const title = normalize(job.title);
-    const roleMatch = roles.some((role) => title.includes(role) || role.includes(title));
+    const roleMatch = Boolean(title) && roles.some((role) => title.includes(role) || role.includes(title));
     if (roleMatch) earned += weights.role;
     reasons.push({ factor: "role", weight: weights.role, matched: roleMatch });
   }
@@ -30,7 +30,7 @@ export function scoreJob(profile = {}, job = {}) {
   if (locations.length) {
     possible += weights.location;
     const jobLocation = normalize(job.location);
-    const locationMatch = locations.some((location) => jobLocation.includes(location) || location.includes(jobLocation));
+    const locationMatch = Boolean(jobLocation) && locations.some((location) => jobLocation.includes(location) || location.includes(jobLocation));
     if (locationMatch) earned += weights.location;
     reasons.push({ factor: "location", weight: weights.location, matched: locationMatch });
   }
