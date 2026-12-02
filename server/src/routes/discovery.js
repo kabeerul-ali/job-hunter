@@ -6,7 +6,7 @@ import { discoverRemotiveJobs, discoverArbeitnowJobs, getCachedDiscoveryJob } fr
 
 const router = Router();
 router.use(auth);
-export const isValidExternalId = (value) => /^\d{1,20}$/.test(String(value || "").trim());
+export const isValidExternalId = (value) => /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,179}$/.test(String(value || "").trim());
 export const resolveExternalId = (body = {}) => String(body.externalId ?? body.id ?? body.job?.externalId ?? "").trim();
 const duplicateKey = (job) => [job.company, job.title, job.applicationUrl || job.sourceUrl].map((value) => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ")).join("|");
 
