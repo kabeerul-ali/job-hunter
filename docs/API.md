@@ -44,3 +44,8 @@ Uploads are stored under `server/uploads/resumes`, never exposed as static asset
 | DELETE | /companies/:id | Delete an owned company record | Does not delete jobs/applications |
 
 Company records can include official website, careers URL, industry, description, headquarters, locations, technology stack, research notes and up to 20 source links. A source URL marks the record as researched, but the application does not independently verify the source or the facts entered. All records are account-scoped.
+
+
+## Master plan
+
+The authenticated workspace exposes a client-side feature register at `/master`. It reflects delivered, basic and pending modules; it is a status dashboard, not an API task runner.

@@ -16,3 +16,8 @@ Authenticated PDF uploads are accepted in memory with a 5 MB limit, checked for 
 ## Company research records
 
 The Company model stores user-entered company facts with source URLs and timestamps. The API validates URLs as HTTP(S), limits field sizes and scopes reads/updates/deletes to the authenticated owner. The UI intentionally labels records as source-added rather than verified: source links are provenance, not independent fact verification. No external search provider or scraper is required for this manual-first workflow.
+
+
+## Master branch workspace
+
+The `/master` page presents the feature delivery register and intentionally distinguishes shipped, basic and pending modules. `.example.env` files contain current runtime settings and clearly reserved variables for future integrations; reserved values are not consumed until those modules are implemented. See `docs/GUIDE.md` for credential acquisition and safe local setup.

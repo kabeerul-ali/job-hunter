@@ -20,7 +20,8 @@ Node.js 20+, npm, MongoDB Community Server (or a MongoDB URI). Ollama with `llam
 
 ## Quick start (PowerShell)
 ```powershell
-Copy-Item server/.env.example server/.env
+Copy-Item server/.example.env server/.env
+Copy-Item client/.example.env client/.env
 notepad server/.env
 npm install
 npm --prefix server install
@@ -40,7 +41,7 @@ ollama serve
 - `npm run build` frontend production build
 - `npm --prefix server test` backend tests
 
-See docs/ for architecture, API and security details. Gmail OAuth/sending, external job-search providers, automated company research, recruiter contact discovery and scheduled research are not implemented yet.
+See [docs/GUIDE.md](docs/GUIDE.md) for credential setup and docs/ for architecture, API and security details. Gmail OAuth/sending, external job-search providers, automated company research, recruiter contact discovery and scheduled research are not implemented yet.
 
 ### Resume manager
 
