@@ -2,7 +2,7 @@ import { Router } from "express";
 import auth from "../middleware/auth.js";
 import { Job, Profile } from "../models/index.js";
 import { scoreJob } from "../services/jobMatching.js";
-import { discoverRemotiveJobs, discoverArbeitnowJobs, getCachedDiscoveryJob } from "../services/jobDiscovery.js";
+import { discoverRemotiveJobs, discoverArbeitnowJobs, discoverAtsJobs, getCachedDiscoveryJob } from "../services/jobDiscovery.js";
 
 const router = Router();
 router.use(auth);
@@ -15,21 +15,27 @@ router.get("/", async (req, res, next) => {
     const profile = await Profile.findOne({ user: req.userId }).lean();
     const query = String(req.query.q || (profile?.preferredRoles || []).slice(0, 2).join(" ")).slice(0, 100);
     const location = String(req.query.location || "").slice(0, 80);
-    const [remotive, arbeitnow] = await Promise.allSettled([discoverRemotiveJobs({ query, location }), discoverArbeitnowJobs({ query, location })]);
+    const greenhouse = String(req.query.greenhouse || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 5);
+    const lever = String(req.query.lever || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 5);
+    const [remotive, arbeitnow, ats] = await Promise.allSettled([
+      discoverRemotiveJobs({ query, location }),
+      discoverArbeitnowJobs({ query, location }),
+      discoverAtsJobs({ query, location, greenhouse, lever })
+    ]);
     const results = [remotive, arbeitnow].filter((entry) => entry.status === "fulfilled").map((entry) => entry.value);
-    if (!results.length) throw remotive.reason || arbeitnow.reason;
-    const allJobs = results.flatMap((entry) => entry.jobs);
+    if (!results.length && ats.status === "rejected") throw remotive.reason || arbeitnow.reason || ats.reason;
+    const allJobs = [...results.flatMap((entry) => entry.jobs), ...(ats.status === "fulfilled" ? ats.value.jobs : [])];
     const jobs = allJobs.map((job) => ({
       ...job,
       match: profile ? scoreJob(profile, { ...job, requiredSkills: job.requiredSkills }) : null
     })).sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1)).slice(0, 100);
     res.json({
-      providers: results.map((entry) => entry === remotive.value ? "Remotive" : "Arbeitnow"),
+      providers: [...results.map((entry) => entry === remotive.value ? "Remotive" : "Arbeitnow"), ...(ats.status === "fulfilled" ? ats.value.providers.map((p) => p === "greenhouse" ? "Greenhouse" : "Lever") : [])],
       jobs,
       count: jobs.length,
       fetchedAt: new Date(Math.max(...results.map((entry) => new Date(entry.fetchedAt).getTime()))).toISOString(),
       cacheHit: results.every((entry) => entry.cacheHit),
-      notice: "Sources: Remotive and Arbeitnow. Remotive listings may be delayed by 24 hours; Arbeitnow focuses mainly on Europe and remote roles. Keep source attribution and open the original listing to confirm availability."
+      notice: "Sources: Remotive, Arbeitnow and any configured Greenhouse/Lever boards. ATS listings come from the public company board IDs you supplied. Open the official listing to confirm it is still accepting applications."
     });
   } catch (error) { next(error); }
 });
@@ -38,8 +44,10 @@ router.post("/import", async (req, res, next) => {
   try {
     const externalId = resolveExternalId(req.body);
     if (!isValidExternalId(externalId)) return res.status(400).json({ message: "The selected listing has no valid provider ID. Refresh Job Discovery and try Save job again." });
-    const provider = req.body.provider === "arbeitnow" ? "arbeitnow" : "remotive";
-    const listing = getCachedDiscoveryJob(provider, externalId);
+    const provider = ["arbeitnow", "greenhouse", "lever"].includes(req.body.provider) ? req.body.provider : "remotive";
+    const listing = provider === "greenhouse" || provider === "lever"
+      ? (await import("../services/jobDiscovery.js")).getCachedAtsJob(provider, externalId)
+      : getCachedDiscoveryJob(provider, externalId);
     if (!listing) return res.status(404).json({ message: "This listing is no longer in the current provider cache. Search again and retry." });
     const data = { ...listing, owner: req.userId, verificationStatus: "unverified", duplicateKey: duplicateKey(listing), discoveredAt: new Date() };
     const existing = await Job.findOne({ owner: req.userId, duplicateKey: data.duplicateKey });
