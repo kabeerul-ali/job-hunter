@@ -32,3 +32,15 @@ All resume endpoints require `Authorization: Bearer <token>`. Upload uses multip
 | DELETE | /resumes/:id | Delete an owned resume and its private file | — |
 
 Uploads are stored under `server/uploads/resumes`, never exposed as static assets. Only selectable-text PDFs are supported; image-only/scanned PDFs require OCR and are rejected with a clear message. Extraction is heuristic and must be reviewed. The apply endpoint only writes explicitly selected, detected values; skills are merged without duplicates. Responses never expose the private storage filename.
+
+
+## Company research (authenticated)
+
+| Method | Endpoint | Purpose | Notes |
+|---|---|---|---|
+| GET | /companies?q=&status= | List the current user's company records | Optional name search and unresearched/researched filter |
+| POST | /companies | Create a company research record | Name required; URLs must be valid HTTP(S) |
+| PATCH | /companies/:id | Update an owned company record | Same validation as create |
+| DELETE | /companies/:id | Delete an owned company record | Does not delete jobs/applications |
+
+Company records can include official website, careers URL, industry, description, headquarters, locations, technology stack, research notes and up to 20 source links. A source URL marks the record as researched, but the application does not independently verify the source or the facts entered. All records are account-scoped.

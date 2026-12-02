@@ -2,9 +2,11 @@
 
 Local-first MERN career research and application workspace.
 
-## Included in this foundation
+## Included features
 - Account registration and login (bcrypt password hashing and signed JWTs).
 - Account-scoped candidate profile.
+- Private PDF resume upload, text extraction, review and explicit profile-field approval.
+- Company research notebook with source links and owner-scoped CRUD (manual-first; no facts are fabricated).
 - Manually sourced job library, duplicate detection and transparent skill overlap.
 - Application tracker with controlled status transitions and history.
 - Optional local Ollama email draft generation using profile facts.
@@ -38,7 +40,7 @@ ollama serve
 - `npm run build` frontend production build
 - `npm --prefix server test` backend tests
 
-See docs/ for architecture, API and security details. Gmail, resume upload/parsing, external job-search providers and scheduled research are not implemented yet.
+See docs/ for architecture, API and security details. Gmail OAuth/sending, external job-search providers, automated company research, recruiter contact discovery and scheduled research are not implemented yet.
 
 ### Resume manager
 

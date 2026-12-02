@@ -21,6 +21,7 @@ import apps from "./routes/applications.js";
 import ai from "./routes/ai.js";
 import dashboard from "./routes/dashboard.js";
 import resumes from "./routes/resumes.js";
+import companies from "./routes/companies.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -38,6 +39,7 @@ app.use("/api/applications", apps);
 app.use("/api/ai", ai);
 app.use("/api/dashboard", dashboard);
 app.use("/api/resumes", resumes);
+app.use("/api/companies", companies);
 
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 app.use((err, req, res, next) => {

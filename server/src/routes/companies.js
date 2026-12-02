@@ -1,0 +1,7 @@
+import{Router}from"express";import auth from"../middleware/auth.js";import{Company}from"../models/index.js";import{normalizeCompanyInput}from"../services/companyResearch.js";
+const r=Router();r.use(auth);
+r.get("/",async(req,res,next)=>{try{const filter={owner:req.userId};if(req.query.q){const q=String(req.query.q).slice(0,100).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");filter.name=new RegExp(q,"i")}if(["unresearched","researched"].includes(req.query.status))filter.researchStatus=req.query.status;res.json({companies:await Company.find(filter).sort({updatedAt:-1}).limit(200)})}catch(e){next(e)}});
+r.post("/",async(req,res,next)=>{try{const parsed=normalizeCompanyInput(req.body);if(parsed.error)return res.status(400).json({message:parsed.error});const company=await Company.create({...parsed.data,owner:req.userId});res.status(201).json({company})}catch(e){next(e)}});
+r.patch("/:id",async(req,res,next)=>{try{const parsed=normalizeCompanyInput(req.body);if(parsed.error)return res.status(400).json({message:parsed.error});const company=await Company.findOneAndUpdate({_id:req.params.id,owner:req.userId},{$set:parsed.data},{new:true,runValidators:true});if(!company)return res.status(404).json({message:"Company not found"});res.json({company})}catch(e){next(e)}});
+r.delete("/:id",async(req,res,next)=>{try{const result=await Company.deleteOne({_id:req.params.id,owner:req.userId});if(!result.deletedCount)return res.status(404).json({message:"Company not found"});res.status(204).end()}catch(e){next(e)}});
+export default r;

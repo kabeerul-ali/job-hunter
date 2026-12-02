@@ -11,3 +11,8 @@ Deferred: Gmail OAuth, verified public company/contact research, resume upload/p
 ## Resume storage and extraction
 
 Authenticated PDF uploads are accepted in memory with a 5 MB limit, checked for PDF signature, parsed with the lightweight `pdf-parse` library (up to 50 pages), then written to a non-public `server/uploads/resumes` directory under a random UUID filename. MongoDB stores owner-scoped metadata and extracted text. Files are not served through Express static routes. The API returns only user-owned records and never returns the storage filename. Extraction detects a limited set of common skills, one email and one phone candidate; these are suggestions, not verified facts. Profile changes require an explicit per-field approval request. Scanned/image-only PDFs are unsupported because OCR would add significant dependencies and resource cost.
+
+
+## Company research records
+
+The Company model stores user-entered company facts with source URLs and timestamps. The API validates URLs as HTTP(S), limits field sizes and scopes reads/updates/deletes to the authenticated owner. The UI intentionally labels records as source-added rather than verified: source links are provenance, not independent fact verification. No external search provider or scraper is required for this manual-first workflow.
