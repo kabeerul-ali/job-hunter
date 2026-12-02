@@ -10,6 +10,7 @@ export function mapRemotiveJob(item) {
   if (!item || !Number.isFinite(Number(item.id)) || !item.title || !item.company_name || !/^https:\/\/remotive\.com\//i.test(item.url || "")) return null;
   return {
     provider: "remotive",
+    id: String(item.id),
     externalId: String(item.id),
     title: cleanText(item.title).slice(0, 180),
     company: cleanText(item.company_name).slice(0, 160),
