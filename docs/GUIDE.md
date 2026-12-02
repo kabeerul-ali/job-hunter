@@ -56,9 +56,9 @@ Official docs: https://developers.google.com/workspace/gmail/api/quickstart/node
 
 ## 6. Automated job discovery (active)
 
-Job Discovery currently uses Remotive's public remote-jobs API; no API key or paid service is required. Open Job discovery in the app, search by role/skill and optional location, review each original Remotive listing, then choose Save job to import it into Opportunities. Imported listings are marked unverified until you confirm the original page is still accepting applications.
+Job Discovery currently uses Remotive's public remote-jobs API and Arbeitnow's public job-board feed; neither requires an API key or paid service. Open Job discovery in the app, search by role/skill and optional location, review each original Remotive listing, then choose Save job to import it into Opportunities. Imported listings are marked unverified until you confirm the original page is still accepting applications.
 
-Remotive says listings may be delayed by 24 hours, requires source attribution and a link to the original listing, and advises fetching no more than four times daily. Job Hunter caches the feed in backend memory for six hours. The provider currently covers remote software roles, not all India-based/on-site vacancies. The first search after backend restart needs internet access.
+Remotive says listings may be delayed by 24 hours, requires source attribution and a link to the original listing, and advises fetching no more than four times daily. Arbeitnow focuses mainly on Europe and remote roles and requires a link back to Arbeitnow.com; its API access may be revoked. Job Hunter caches each feed in backend memory for six hours. Neither provider guarantees all India-based/on-site vacancies. The first search after backend restart needs internet access.
 
 No search API key is required for this provider. Other search integrations remain future optional work; check each provider's current price, quota and terms before enabling one. Never put API keys in client/.env.
 
