@@ -1,4 +1,4 @@
-const normalize = (value) => String(value || "").toLowerCase().replace(/\b(node)\s*\.\s*js\b/g, "$1js").replace(/\breact\s*\.\s*js\b/g, "react").replace(/[^a-z0-9+#.]+/g, " ").trim();
+const normalize = (value) => String(value || "").toLowerCase().replace(/\b(node)\s*\.\s*js\b/g, "$1js").replace(/\breact\s*\.\s*js\b/g, "react").replace(/\\bnode\\s+js\\b/g, "nodejs").replace(/[^a-z0-9+#.]+/g, " ").trim();
 const tokens = (value) => normalize(value).split(/\s+/).filter((word) => word.length > 1);
 const unique = (items) => [...new Set(items)];
 const remoteTerms = ["remote", "work from home", "worldwide", "anywhere"];
