@@ -9,7 +9,7 @@ Base: http://localhost:5000/api. Protected endpoints require Authorization: Bear
 | POST | /auth/login | Login |
 | GET | /auth/me | Current account |
 | GET, PUT | /profile | Read/update profile |
-| GET, POST | /jobs | List/create jobs |
+| GET, POST | /jobs | List/create jobs |\n| GET | /jobs/matches | Rank owned jobs against the authenticated candidate profile with explainable skill, role and location factors |
 | DELETE | /jobs/:id | Delete owned job |
 | GET, POST | /applications | List/track jobs |
 | PATCH | /applications/:id | Update application |
