@@ -19,10 +19,10 @@ router.get("/", async (req, res, next) => {
     const results = [remotive, arbeitnow].filter((entry) => entry.status === "fulfilled").map((entry) => entry.value);
     if (!results.length) throw remotive.reason || arbeitnow.reason;
     const allJobs = results.flatMap((entry) => entry.jobs);
-    const jobs = allJobs.slice(0, 100).map((job) => ({
+    const jobs = allJobs.map((job) => ({
       ...job,
       match: profile ? scoreJob(profile, { ...job, requiredSkills: job.requiredSkills }) : null
-    })).sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1));
+    })).sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1)).slice(0, 100);
     res.json({
       providers: results.map((entry) => entry === remotive.value ? "Remotive" : "Arbeitnow"),
       jobs,
