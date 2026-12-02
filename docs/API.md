@@ -49,3 +49,13 @@ Company records can include official website, careers URL, industry, description
 ## Master plan
 
 The authenticated workspace exposes a client-side feature register at `/master`. It reflects delivered, basic and pending modules; it is a status dashboard, not an API task runner.
+
+## Automated job discovery (authenticated)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /discovery?q=&location= | Search cached public remote software listings from Remotive; query defaults to the first two preferred roles on the profile |
+| POST | /discovery/import | Save one result from the current Remotive feed cache using { externalId }; duplicate-safe and account-scoped |
+
+The provider fetch is cached in backend memory for six hours to stay within Remotive's published guidance (about four requests per day). Results retain the Remotive job URL and source attribution. Listings may be delayed by 24 hours and remain unverified until the user checks the original posting. Search is limited to remote software roles; it is not a general India-wide job search.
+
