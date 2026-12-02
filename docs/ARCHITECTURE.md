@@ -6,7 +6,7 @@ All personal records are scoped to the authenticated account. A job is unverifie
 
 Ollama is called on localhost. AI output is untrusted and requires human review. No mail-sending endpoint exists.
 
-Deferred: automated external company research/search providers, recruiter contact discovery, Gmail OAuth and sending, job-search provider adapters, scheduler and reply processing.
+Deferred: automated company research, recruiter contact discovery, Gmail OAuth and sending, scheduler and reply processing. Job discovery uses Remotive and Arbeitnow public feed adapters.
 
 ## Resume storage and extraction
 
@@ -16,3 +16,17 @@ Authenticated PDF uploads are accepted in memory with a 5 MB limit, checked for 
 ## Company research records
 
 The Company model stores user-entered company facts with source URLs and timestamps. The API validates URLs as HTTP(S), limits field sizes and scopes reads/updates/deletes to the authenticated owner. The UI intentionally labels records as source-added rather than verified: source links are provenance, not independent fact verification. No external search provider or scraper is required for this manual-first workflow.
+
+
+## Master branch workspace
+
+The `/master` page presents the feature delivery register and intentionally distinguishes shipped, basic and pending modules. `.example.env` files contain current runtime settings and clearly reserved variables for future integrations; reserved values are not consumed until those modules are implemented. See `docs/GUIDE.md` for credential acquisition and safe local setup.
+
+
+## Explainable job matching
+
+`GET /api/jobs/matches` calculates a per-user ranking over saved opportunities using the candidate's configured profile. It compares exact normalized required skills (60% weight), preferred role/title overlap (20%) and preferred location overlap (15%). Weights are normalized over only the dimensions the candidate has configured, and the response includes matched/missing skills plus factor-level evidence. This is a transparent heuristic, not an AI or hiring prediction. The calculation is performed on demand and does not overwrite job records.
+
+## Automated job discovery
+
+The authenticated /api/discovery route aggregates server-side Remotive and Arbeitnow feeds and optional official Greenhouse and Lever board APIs. Remotive/Arbeitnow use a six-hour process-memory cache; Greenhouse/Lever are cached per user-supplied public board ID for six hours. No crawling or ATS identifier guessing occurs: users provide up to five known board/site slugs per ATS. Greenhouse uses its public boards API and Lever its public postings API. Results retain source URLs and provider IDs, and are imported only after explicit user action; verification remains unverified until the user checks the original posting. A board must exist and be publicly accessible. Provider coverage is incomplete, especially for India-based/on-site roles. Cache is in-process only and clears when the backend restarts.
