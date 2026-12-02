@@ -6,7 +6,7 @@ All personal records are scoped to the authenticated account. A job is unverifie
 
 Ollama is called on localhost. AI output is untrusted and requires human review. No mail-sending endpoint exists.
 
-Deferred: automated external company research/search providers, recruiter contact discovery, Gmail OAuth and sending, job-search provider adapters, scheduler and reply processing.
+Deferred: automated company research, recruiter contact discovery, Gmail OAuth and sending, scheduler and reply processing. Job discovery currently uses one public Remotive adapter for remote software listings.
 
 ## Resume storage and extraction
 
@@ -26,3 +26,7 @@ The `/master` page presents the feature delivery register and intentionally dist
 ## Explainable job matching
 
 `GET /api/jobs/matches` calculates a per-user ranking over saved opportunities using the candidate's configured profile. It compares exact normalized required skills (60% weight), preferred role/title overlap (20%) and preferred location overlap (15%). Weights are normalized over only the dimensions the candidate has configured, and the response includes matched/missing skills plus factor-level evidence. This is a transparent heuristic, not an AI or hiring prediction. The calculation is performed on demand and does not overwrite job records.
+
+## Automated job discovery
+
+The authenticated /api/discovery route calls a server-side Remotive adapter. It caches the provider response in process memory for six hours (no Redis or background worker), filters locally against the candidate's preferred roles and user-entered location, and returns source-linked listings. Remotive asks API consumers to attribute and link each listing and recommends no more than four fetches per day; the cache honors that guidance. Remotive listings may be delayed by 24 hours. The adapter stores only a selected listing after explicit user action, records provider ID/source URL, prevents duplicate imports per account and keeps verification status unverified. The feed is remote software roles only, not a comprehensive India-specific feed. The backend requires outbound internet access for the first uncached search.
