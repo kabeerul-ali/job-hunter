@@ -25,6 +25,7 @@ import companies from "./routes/companies.js";
 import discovery from "./routes/discovery.js";
 import workflow from "./routes/workflow.js";
 import gmail from "./routes/gmail.js";
+import notifications from "./routes/notifications.js";
 import { startLocalScheduler } from "./services/scheduler.js";
 
 const app = express();
@@ -47,6 +48,7 @@ app.use("/api/companies", companies);
 app.use("/api/discovery", discovery);
 app.use("/api/workflow", workflow);
 app.use("/api/gmail", gmail);
+app.use("/api/notifications", notifications);
 
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 app.use((err, req, res, next) => {
