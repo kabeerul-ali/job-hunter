@@ -23,6 +23,9 @@ import dashboard from "./routes/dashboard.js";
 import resumes from "./routes/resumes.js";
 import companies from "./routes/companies.js";
 import discovery from "./routes/discovery.js";
+import workflow from "./routes/workflow.js";
+import gmail from "./routes/gmail.js";
+import { startLocalScheduler } from "./services/scheduler.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -42,6 +45,8 @@ app.use("/api/dashboard", dashboard);
 app.use("/api/resumes", resumes);
 app.use("/api/companies", companies);
 app.use("/api/discovery", discovery);
+app.use("/api/workflow", workflow);
+app.use("/api/gmail", gmail);
 
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 app.use((err, req, res, next) => {
@@ -66,7 +71,7 @@ if (process.env.NODE_ENV !== "test") {
 
   console.log(`Connecting to MongoDB host: ${mongoHost}`);
   mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 })
-    .then(() => app.listen(process.env.PORT || 5000, () => console.log("Job Hunter API ready")))
+    .then(() => { startLocalScheduler(); app.listen(process.env.PORT || 5000, () => console.log("Job Hunter API ready")); })
     .catch((error) => {
       console.error("MongoDB connection failed:", error.message);
       console.error("Check the Atlas URI, database username/password, and Atlas Network Access IP allowlist.");
